@@ -5,6 +5,7 @@ import {
   PARTS_OF_SPEECH,
 } from '../../../utils/partOfSpeech';
 import { normalizeCategoryName } from '../../../utils/categoryName';
+import { normalizeTermCase } from '../../../utils/termCase';
 import { describeWarnings, type ReviewRow } from '../../../utils/photoImport';
 
 export const CATEGORY_LIST_ID = 'photo-review-categories';
@@ -28,6 +29,8 @@ export function PhotoReviewCard({
   row,
   targetLanguageName,
   nativeLanguageName,
+  targetLanguageCode,
+  nativeLanguageCode,
   isNewCategory,
   showErrors,
   selectMode,
@@ -38,6 +41,8 @@ export function PhotoReviewCard({
   row: ReviewRow;
   targetLanguageName: string;
   nativeLanguageName: string;
+  targetLanguageCode: string;
+  nativeLanguageCode: string;
   isNewCategory: boolean;
   // Only true after a failed save attempt, so empty fields aren't red before the learner acts.
   showErrors: boolean;
@@ -126,6 +131,14 @@ export function PhotoReviewCard({
                     onChange={(event) =>
                       onChange({ targetTerm: event.target.value })
                     }
+                    onBlur={() =>
+                      onChange({
+                        targetTerm: normalizeTermCase(row.targetTerm, {
+                          languageCode: targetLanguageCode,
+                          partOfSpeech: row.partOfSpeech,
+                        }),
+                      })
+                    }
                     className={`${inputClass} text-base ${
                       missingTarget ? 'border-red-400' : ''
                     }`}
@@ -143,6 +156,14 @@ export function PhotoReviewCard({
                     onChange={(event) =>
                       onChange({ nativeTerm: event.target.value })
                     }
+                    onBlur={() =>
+                      onChange({
+                        nativeTerm: normalizeTermCase(row.nativeTerm, {
+                          languageCode: nativeLanguageCode,
+                          partOfSpeech: row.partOfSpeech,
+                        }),
+                      })
+                    }
                     className={`${inputClass} text-base ${
                       missingNative ? 'border-red-400' : ''
                     }`}
@@ -155,11 +176,22 @@ export function PhotoReviewCard({
               <Field label="Part of speech">
                 <select
                   value={row.partOfSpeech}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    // The part of speech decides how a word is capitalized, so a change here
+                    // can change how the word and its meaning are shown.
+                    const partOfSpeech = event.target.value as PartOfSpeech;
                     onChange({
-                      partOfSpeech: event.target.value as PartOfSpeech,
-                    })
-                  }
+                      partOfSpeech,
+                      targetTerm: normalizeTermCase(row.targetTerm, {
+                        languageCode: targetLanguageCode,
+                        partOfSpeech,
+                      }),
+                      nativeTerm: normalizeTermCase(row.nativeTerm, {
+                        languageCode: nativeLanguageCode,
+                        partOfSpeech,
+                      }),
+                    });
+                  }}
                   className={inputClass}
                 >
                   {PARTS_OF_SPEECH.map((pos) => (

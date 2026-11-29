@@ -8,7 +8,7 @@ import {
   ImportVocabularyView,
   PhotoImportView,
 } from '../views/Vocabulary';
-import { PracticeView } from '../views/Practice';
+import { PracticeSessionView, PracticeView } from '../views/Practice';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { RequireAuth } from './RequireAuth';
 
@@ -32,6 +32,16 @@ export function AppRoutes() {
         <Route path="/vocabulary/photo" element={<PhotoImportView />} />
         <Route path="/practice" element={<PracticeView />} />
       </Route>
+
+      {/* A session is full screen, with no sidebar. */}
+      <Route
+        path="/practice/session/:id"
+        element={
+          <RequireAuth>
+            <PracticeSessionView />
+          </RequireAuth>
+        }
+      />
 
       <Route path="/" element={<Navigate to="/register" replace />} />
     </Routes>

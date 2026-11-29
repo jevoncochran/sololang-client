@@ -1,4 +1,8 @@
 import type { VocabularyItem } from '../../../services/api';
+import {
+  describeLastPracticed,
+  formatLastPracticed,
+} from '../../../utils/lastPracticed';
 import { formatPartOfSpeech } from '../../../utils/partOfSpeech';
 import {
   formatProficiency,
@@ -92,7 +96,12 @@ export function VocabularyTable({
                     {formatProficiency(item.proficiency)}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-neutral-500">Never</td>
+                <td
+                  className="px-4 py-3 text-neutral-500"
+                  title={describeLastPracticed(item.lastPracticedAt)}
+                >
+                  {formatLastPracticed(item.lastPracticedAt)}
+                </td>
               </tr>
             );
           })}

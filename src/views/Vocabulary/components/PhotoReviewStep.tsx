@@ -26,6 +26,8 @@ export function PhotoReviewStep({
   languageEnrollmentId,
   targetLanguageName,
   nativeLanguageName,
+  targetLanguageCode,
+  nativeLanguageCode,
   onSaved,
   onStartOver,
 }: {
@@ -33,11 +35,15 @@ export function PhotoReviewStep({
   languageEnrollmentId: string;
   targetLanguageName: string;
   nativeLanguageName: string;
+  targetLanguageCode: string;
+  nativeLanguageCode: string;
   onSaved: (saved: BulkCreateResult) => void;
   onStartOver: () => void;
 }) {
   const [rows, setRows] = useState<ReviewRow[]>(() =>
-    result.items.map(toReviewRow),
+    result.items.map((item) =>
+      toReviewRow(item, { targetLanguageCode, nativeLanguageCode }),
+    ),
   );
   // Names of the learner's existing categories. null until loaded (or if loading fails), in
   // which case we simply don't mark any category as "New".
@@ -255,6 +261,8 @@ export function PhotoReviewStep({
             row={row}
             targetLanguageName={targetLanguageName}
             nativeLanguageName={nativeLanguageName}
+            targetLanguageCode={targetLanguageCode}
+            nativeLanguageCode={nativeLanguageCode}
             isNewCategory={
               existingCategoryNames !== null &&
               row.category.trim() !== '' &&
