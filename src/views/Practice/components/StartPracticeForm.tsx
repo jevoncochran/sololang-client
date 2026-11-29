@@ -160,7 +160,7 @@ export function StartPracticeForm({
                 aria-pressed={option.key === choiceKey}
                 disabled={isEmpty}
                 onClick={() => setChoiceKey(option.key)}
-                className={`min-h-14 rounded-xl border px-4 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`min-h-14 rounded-xl border px-4 py-2.5 text-left transition-colors disabled:opacity-50 ${
                   option.key === choiceKey
                     ? 'border-brand bg-brand/5 ring-1 ring-brand'
                     : 'border-neutral-300 bg-white hover:bg-neutral-50'

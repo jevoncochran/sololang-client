@@ -79,7 +79,7 @@ export function AddVocabularyDropdown() {
           <button
             type="button"
             disabled
-            className="block w-full cursor-not-allowed px-4 py-2.5 text-left opacity-50"
+            className="block w-full px-4 py-2.5 text-left opacity-50"
           >
             <span className="block text-sm font-medium text-neutral-900">
               Import from AI

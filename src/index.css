@@ -8,3 +8,21 @@
 body {
   margin: 0;
 }
+
+/*
+ * Tailwind v4 no longer gives buttons a pointer cursor, so clickable things looked inert on a
+ * computer. This restores it for everything that can be clicked. Disabled controls keep the
+ * pointer too: the cursor never signals "disabled" in this app, the greyed-out styling does. The
+ * rule sits in the base layer, so a cursor utility on a single element (cursor-grab) overrides it.
+ */
+@layer base {
+  button,
+  [role='button'],
+  summary,
+  select,
+  input[type='checkbox'],
+  input[type='radio'],
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+}
