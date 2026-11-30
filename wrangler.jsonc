@@ -1,0 +1,16 @@
+{
+  // Cloudflare configuration for hosting the built site. The name must match the project's name
+  // in the Cloudflare dashboard exactly, or its builds refuse to run.
+  "name": "sololang-client",
+  "compatibility_date": "2026-11-01",
+
+  // The site is the folder `npm run build` produces. A page refresh on a client-side route such as
+  // /practice has no file behind it, so it gets the app (index.html) instead of a 404.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+
+  // Cloudflare's builds for non-production branches ask for this block, even when it is empty.
+  "previews": {}
+}
