@@ -24,9 +24,10 @@ export function AddVocabularyDropdown() {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
+        className="flex min-h-11 items-center gap-1.5 rounded-md bg-brand px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark md:min-h-0 md:px-4"
       >
-        + Add Vocabulary
+        <span className="md:hidden">+ Add</span>
+        <span className="hidden md:inline">+ Add Vocabulary</span>
         <ChevronIcon />
       </button>
 
@@ -78,7 +79,7 @@ export function AddVocabularyDropdown() {
           <button
             type="button"
             disabled
-            className="block w-full cursor-not-allowed px-4 py-2.5 text-left opacity-50"
+            className="block w-full px-4 py-2.5 text-left opacity-50"
           >
             <span className="block text-sm font-medium text-neutral-900">
               Import from AI

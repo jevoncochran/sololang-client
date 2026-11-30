@@ -69,6 +69,8 @@ function PhotoImport() {
             languageEnrollmentId={currentEnrollment.id}
             targetLanguageName={targetLanguageName}
             nativeLanguageName={nativeLanguageName ?? 'Meaning'}
+            targetLanguageCode={currentEnrollment.language.code}
+            nativeLanguageCode={nativeLanguage?.code ?? ''}
             onSaved={setSaved}
             onStartOver={startOver}
           />

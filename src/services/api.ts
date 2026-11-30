@@ -118,10 +118,13 @@ export interface Category {
   id: string;
   userId: string;
   name: string;
+  // Only when the request names a language enrollment: how many of its words are in the category.
+  itemCount?: number;
 }
 
-export function getCategories() {
-  return apiFetch<Category[]>('/categories');
+export function getCategories(params?: { languageEnrollmentId: string }) {
+  const query = params ? `?${new URLSearchParams(params).toString()}` : '';
+  return apiFetch<Category[]>(`/categories${query}`);
 }
 
 export function createCategory(input: { name: string }) {
@@ -156,6 +159,8 @@ export interface VocabularyItem {
   notes: string | null;
   exampleSentence: string | null;
   exampleTranslation: string | null;
+  // When the word was last answered in practice (an ISO date), or null if it never has been.
+  lastPracticedAt: string | null;
   categories: Category[];
 }
 
@@ -289,5 +294,185 @@ export function importVocabularyFromPhoto(input: {
   return apiFetch<PhotoImportResult>('/vocabulary-items/import-from-photo', {
     method: 'POST',
     body: form,
+  });
+}
+
+// ---------- Practice ----------
+
+export type PracticeRequestType =
+  | 'ALL'
+  | 'RED'
+  | 'YELLOW'
+  | 'GREEN'
+  | 'GREEN_AND_YELLOW'
+  | 'YELLOW_AND_RED'
+  | 'CATEGORY'
+  | 'PART_OF_SPEECH'
+  | 'NOT_RECENTLY_REVIEWED'
+  | 'RECENTLY_ADDED'
+  | 'CUSTOM_SELECTION';
+
+// WORD_TO_MEANING: shown the word, answer its meaning. MEANING_TO_WORD: the other way round.
+export type QuestionDirection = 'WORD_TO_MEANING' | 'MEANING_TO_WORD';
+export type DirectionSetting = QuestionDirection | 'BOTH';
+
+export type ExerciseType =
+  | 'MULTIPLE_CHOICE'
+  | 'TRANSLATION'
+  | 'FILL_IN_BLANK'
+  | 'MATCHING'
+  | 'FLASHCARD'
+  | 'SENTENCE_CONSTRUCTION'
+  | 'OPEN_ENDED_WRITING';
+
+export type FlashcardRating = 'KNEW_IT' | 'ALMOST' | "DIDN'T_KNOW";
+
+export interface FlashcardContent {
+  direction: QuestionDirection;
+  front: string;
+  back: string;
+  transliteration: string | null;
+  exampleSentence: string | null;
+  exampleTranslation: string | null;
+  ratings: FlashcardRating[];
+}
+
+export interface MatchingContent {
+  direction: QuestionDirection;
+  // The side you are asked from, one item per word.
+  left: string[];
+  // What they match to, shuffled.
+  right: string[];
+}
+
+export interface TypedAnswerContent {
+  direction: QuestionDirection;
+  prompt: string;
+  // The language the answer is written in (a language code).
+  answerLanguageCode: string;
+  // The script the answer must be in, such as "Arabic script", or null if any will do.
+  requiredScript: string | null;
+}
+
+export type NearMissReason = 'MISSING_ACCENTS' | 'TYPO' | 'MINOR_SPELLING';
+
+export interface MultipleChoiceContent {
+  direction: QuestionDirection;
+  prompt: string;
+  options: string[];
+}
+
+// One question as the screen shows it. `content` depends on `type`.
+export interface QuestionView {
+  exerciseId: string;
+  type: ExerciseType;
+  // 1-based position in the session.
+  position: number;
+  content: unknown;
+}
+
+export type AnswerVerdict =
+  'CORRECT' | 'NEAR_MISS' | 'INCORRECT' | 'SKIPPED' | 'WRONG_SCRIPT';
+
+export interface WordChange {
+  vocabularyItemId: string;
+  targetTerm: string;
+  nativeTerm: string;
+  proficiencyBefore: number;
+  proficiencyAfter: number;
+  bandBefore: ProficiencyBand;
+  bandAfter: ProficiencyBand;
+  moved: 'UP' | 'DOWN' | 'SAME';
+}
+
+export interface SessionSummary {
+  totalQuestions: number;
+  answered: number;
+  correct: number;
+  nearMisses: number;
+  incorrect: number;
+  skipped: number;
+  words: WordChange[];
+}
+
+export interface PracticeSessionState {
+  id: string;
+  status: 'IN_PROGRESS' | 'COMPLETED';
+  requestType: PracticeRequestType;
+  // The languages the session is in (language codes).
+  targetLanguageCode: string;
+  nativeLanguageCode: string;
+  // Questions so far. A missed word's retry adds one.
+  total: number;
+  answered: number;
+  current: QuestionView | null;
+  // Only once the session is finished.
+  summary: SessionSummary | null;
+}
+
+export interface AnsweredWord {
+  vocabularyItemId: string;
+  verdict: AnswerVerdict;
+  outcome: number | null;
+  // Why a near miss was a near miss, so the feedback can say what to fix.
+  nearMissReason: NearMissReason | null;
+  proficiencyBefore: number;
+  proficiencyAfter: number;
+  bandBefore: ProficiencyBand;
+  bandAfter: ProficiencyBand;
+  moved: 'UP' | 'DOWN' | 'SAME';
+}
+
+export interface AnswerResult {
+  exerciseId: string;
+  words: AnsweredWord[];
+  feedback: {
+    correctAnswer: string;
+    exampleSentence: string | null;
+    exampleTranslation: string | null;
+    // For a question about several words (matching): each right pair, in the order of `words`.
+    pairs?: { left: string; right: string }[];
+  };
+  session: PracticeSessionState;
+}
+
+export function createPracticeSession(input: {
+  languageEnrollmentId: string;
+  requestType: PracticeRequestType;
+  categoryId?: string;
+  partOfSpeech?: PartOfSpeech;
+  questionCount?: number;
+  direction?: DirectionSetting;
+  // Leave out for a mix of every kind of question.
+  questionTypes?: ExerciseType[];
+}) {
+  return apiFetch<PracticeSessionState>('/practice-sessions', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function getPracticeSession(id: string) {
+  return apiFetch<PracticeSessionState>(`/practice-sessions/${id}`);
+}
+
+export function submitPracticeAnswer(
+  id: string,
+  input: {
+    exerciseId: string;
+    answer?: Record<string, unknown>;
+    // "I don't remember" counts as wrong; skipping scores nothing.
+    giveUp?: 'DONT_REMEMBER' | 'SKIP';
+  },
+) {
+  return apiFetch<AnswerResult>(`/practice-sessions/${id}/answers`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function finishPracticeSession(id: string) {
+  return apiFetch<PracticeSessionState>(`/practice-sessions/${id}/finish`, {
+    method: 'POST',
   });
 }

@@ -49,15 +49,16 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="flex items-center justify-between gap-6 border-b border-neutral-200 bg-white px-8 py-4">
-      <div ref={containerRef} className="relative w-full max-w-sm">
+    <header className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-3 md:gap-6 md:px-8 md:py-4">
+      <div ref={containerRef} className="relative min-w-0 flex-1 md:max-w-sm">
+        {/* 16px text on phones: iOS Safari zooms the page when you tap a field with smaller text. */}
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setIsOpen(true)}
           placeholder="Search vocabulary..."
-          className="w-full rounded-lg border border-neutral-300 px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
+          className="w-full rounded-lg border border-neutral-300 px-3.5 py-2 text-base text-neutral-900 md:text-sm placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
         />
         {isOpen && (
           <div className="absolute z-10 mt-1 w-full rounded-lg border border-neutral-200 bg-white shadow-lg">
@@ -101,7 +102,7 @@ function BellIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      className="text-neutral-400"
+      className="hidden text-neutral-400 md:block"
     >
       <path
         d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"

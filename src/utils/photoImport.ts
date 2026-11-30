@@ -5,6 +5,7 @@ import type {
   PhotoImportItem,
 } from '../services/api';
 import { normalizeCategoryName } from './categoryName';
+import { normalizeTermCase } from './termCase';
 
 // One entry on the review screen: what the AI found, plus the learner's edits and choices.
 export interface ReviewRow {
@@ -24,12 +25,28 @@ export interface ReviewRow {
   duplicateOf: DuplicateOf | null;
 }
 
-export function toReviewRow(item: PhotoImportItem): ReviewRow {
+// The codes of the two languages, which decide how a word is capitalized.
+export interface ReviewLanguages {
+  targetLanguageCode: string;
+  nativeLanguageCode: string;
+}
+
+export function toReviewRow(
+  item: PhotoImportItem,
+  languages: ReviewLanguages,
+): ReviewRow {
   return {
     // Words already in the bank start unticked: the learner has to ask for them ("Add anyway").
     included: item.duplicateOf === null,
-    targetTerm: item.targetTerm,
-    nativeTerm: item.nativeTerm,
+    // Shown as they will be saved: lowercase for a word, a capital for an expression.
+    targetTerm: normalizeTermCase(item.targetTerm, {
+      languageCode: languages.targetLanguageCode,
+      partOfSpeech: item.partOfSpeech,
+    }),
+    nativeTerm: normalizeTermCase(item.nativeTerm, {
+      languageCode: languages.nativeLanguageCode,
+      partOfSpeech: item.partOfSpeech,
+    }),
     partOfSpeech: item.partOfSpeech,
     transliteration: item.transliteration,
     notes: item.notes ?? '',
